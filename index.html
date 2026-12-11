@@ -62,10 +62,52 @@ body{background:#f8f9fa;color:#202124}
 .social p{color:#5f6368}
 @media(max-width:650px){.home-grid{gap:12px}.searchbox{border-radius:24px}.person{gap:10px}}
 
+
+.theme-toggle{border:1px solid #dadce0;background:#fff;color:#3c4043;border-radius:7px;padding:7px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.theme-toggle:hover{background:#f1f3f4}
+body[data-theme="dark"]{color-scheme:dark;background:#0f1724;color:#e8edf5}
+body[data-theme="dark"] .top{border-color:#293548}
+body[data-theme="dark"] .brand,body[data-theme="dark"] .person h2,body[data-theme="dark"] .profile h1{color:#e8edf5}
+body[data-theme="dark"] .mark{background:#315f9f;color:#fff}
+body[data-theme="dark"] .theme-toggle{background:#1b293b;border-color:#39485d;color:#e8edf5}
+body[data-theme="dark"] .theme-toggle:hover{background:#26374d}
+body[data-theme="dark"] .searchbox{background:#182538;border-color:#39485d;box-shadow:none}
+body[data-theme="dark"] .searchbox:focus-within{border-color:#8ab4ff;box-shadow:0 0 0 3px #8ab4ff22}
+body[data-theme="dark"] .searchbox input{color:#e8edf5}
+body[data-theme="dark"] .searchbox input::placeholder{color:#91a0b5}
+body[data-theme="dark"] .search-icon{color:#a8b8ce}
+body[data-theme="dark"] .primary{background:#315f9f;color:#fff}
+body[data-theme="dark"] .primary:hover{background:#3c70b8}
+body[data-theme="dark"] .chip,body[data-theme="dark"] .example{background:#1b293b;border-color:#39485d;color:#d4deeb}
+body[data-theme="dark"] .chip:hover,body[data-theme="dark"] .example:hover{background:#26374d;color:#fff}
+body[data-theme="dark"] .panel,body[data-theme="dark"] .result-card,body[data-theme="dark"] .profile,body[data-theme="dark"] .site-card,body[data-theme="dark"] .empty{background:#172335;border-color:#34445a;color:#e8edf5}
+body[data-theme="dark"] .panel h3{color:#e8edf5}
+body[data-theme="dark"] .headline,body[data-theme="dark"] .feeditem,body[data-theme="dark"] .feed,body[data-theme="dark"] .site-nav,body[data-theme="dark"] .social{border-color:#34445a}
+body[data-theme="dark"] .headline small,body[data-theme="dark"] .feeditem small,body[data-theme="dark"] .social p,body[data-theme="dark"] .notice p,body[data-theme="dark"] .doc p{color:#aab8ca}
+body[data-theme="dark"] .source,body[data-theme="dark"] .linkbtn,body[data-theme="dark"] .back{color:#9fc4ff}
+body[data-theme="dark"] .eyebrow,body[data-theme="dark"] .label,body[data-theme="dark"] .section-title,body[data-theme="dark"] .record b{color:#aab8ca}
+body[data-theme="dark"] .notice{background:#1b293b;border-color:#34445a;color:#e8edf5}
+body[data-theme="dark"] .record,body[data-theme="dark"] .connection,body[data-theme="dark"] .product,body[data-theme="dark"] .doc{background:#1b293b;border-color:#39485d;color:#e8edf5}
+body[data-theme="dark"] .record span{color:#e8edf5}
+body[data-theme="dark"] .connection{color:#b9d3ff}
+body[data-theme="dark"] .site-hero{background:#22334a;color:#e8edf5}
+body[data-theme="dark"] .product-art{background:#263a54}
+body[data-theme="dark"] .price{color:#8bd5a8}
+body[data-theme="dark"] .smallbtn{background:#22334a;border-color:#486184;color:#c6dcff}
+body[data-theme="dark"] .smallbtn:hover{background:#2d4563}
+body[data-theme="dark"] .site-foot{border-color:#34445a;color:#aab8ca}
+body[data-theme="dark"] .tab{background:#1b293b;border-color:#39485d;color:#d4deeb}
+body[data-theme="dark"] .tab.active{background:#29466b;border-color:#5277a8;color:#fff}
+body[data-theme="dark"] .redacted{background:#05080d;color:#05080d}
+body[data-theme="dark"] .footer{color:#8493a8}
+body[data-theme="dark"] .toast{background:#e8edf5;color:#172335}
+body[data-theme="dark"] .status{border-color:#46566c}
+@media(max-width:500px){.top .toolbar{gap:7px}.theme-toggle{padding:7px 8px;font-size:11px}.top .tiny{font-size:9px}}
+
 </style>
 </head>
 <body>
-<header class="top shell"><div class="brand" onclick="goHome()"><span class="mark">M</span> MP Search</div><div class="tiny muted">A public records index</div></header>
+<header class="top shell"><div class="brand" onclick="goHome()"><span class="mark">M</span> MP Search</div><div class="toolbar"><div class="tiny muted">A public records index</div><button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()">🌙 Dark mode</button></div></header>
 <main class="shell">
 <section id="home" class="home">
   <h1 class="logo"><span>MP</span> <span>Search</span></h1><p class="tagline">Search the people, companies, and stories shaping the world around you.</p>
@@ -178,6 +220,23 @@ function autocomplete(inputId,boxId){let input=$(inputId),box=$(boxId);input.add
 $("homeForm").addEventListener("submit",e=>{e.preventDefault();search($("homeInput").value)});$("resultForm").addEventListener("submit",e=>{e.preventDefault();search($("resultInput").value)});
 document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.q)));
 autocomplete("homeInput","homeSuggest");autocomplete("resultInput","resultSuggest");
+
+function applyTheme(theme){
+ const dark=theme==="dark";
+ document.body.dataset.theme=dark?"dark":"light";
+ const button=document.getElementById("themeToggle");
+ if(button){button.textContent=dark?"☀️ Light mode":"🌙 Dark mode";button.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");}
+ document.querySelector('meta[name="theme-color"]').setAttribute("content",dark?"#0f1724":"#f8f9fa");
+}
+function toggleTheme(){
+ const next=document.body.dataset.theme==="dark"?"light":"dark";
+ try{localStorage.setItem("mp-search-theme",next);}catch(e){}
+ applyTheme(next);
+}
+let savedTheme="light";
+try{savedTheme=localStorage.getItem("mp-search-theme")||"light";}catch(e){}
+applyTheme(savedTheme);
+
 renderHome();
 show('home');
 </script>
